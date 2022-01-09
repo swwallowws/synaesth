@@ -18,8 +18,4 @@ def create_app(test_config=None):
     def sketch_js():
         return render_template('js/sketch.js')
 
-    @app.route('/aNewError.mp3')
-    def song():
-        return url_for('static', filename='aNewError.mp3')
-
     return app
