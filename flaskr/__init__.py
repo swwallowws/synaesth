@@ -1,5 +1,5 @@
 import os
-from flask import Flask
+from flask import Flask, render_template, url_for
 
 
 def create_app(test_config=None):
@@ -12,6 +12,14 @@ def create_app(test_config=None):
 
     @app.route('/')
     def hello():
-        return 'Synaesth is being developed...'
+        return render_template('index.html')
+
+    @app.route('/sketch_js')
+    def sketch_js():
+        return render_template('js/sketch.js')
+
+    @app.route('/aNewError.mp3')
+    def song():
+        return url_for('static', filename='aNewError.mp3')
 
     return app
