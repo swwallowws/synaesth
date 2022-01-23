@@ -1,10 +1,10 @@
 import os
+
 from flask import Flask, render_template, url_for
-from flask_socketio import SocketIO
+from flask_socketio import SocketIO, send
 import socket
 
 PORT = 9999
-
 
 def get_local_ip():
     try:
@@ -23,6 +23,7 @@ def get_local_ip():
 def create_app_socket(test_config=None):
 
     app = Flask(__name__, instance_relative_config=True)
+    app.secret_key = 'sen yoluna ben yoluma'
     socketio = SocketIO(app)
 
     if test_config is None:
@@ -41,6 +42,14 @@ def create_app_socket(test_config=None):
     return app, socketio
 
 
+app, socketio = create_app_socket()
+
+
+@socketio.on('message')
+def dunno(data):
+    print(data)
+
+
 if __name__ == '__main__':
-    app, socketio = create_app_socket()
+
     socketio.run(app, host='.'.join(get_local_ip()), port=PORT)
