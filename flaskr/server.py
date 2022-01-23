@@ -3,7 +3,9 @@ import os
 from flask import Flask, Response, render_template, url_for, redirect, request
 from flask_socketio import SocketIO, emit
 import socket
+from engineio.payload import Payload
 
+Payload.max_decode_packets = 50
 PORT = 9999
 
 
@@ -36,9 +38,13 @@ def create_app_socket(test_config=None):
     def welcome():
         return render_template('index.html')
 
-    @app.route('/sketch/<path:song_path>')
-    def sketch(song_path):
-        return render_template('index_sketch.html', song_path=song_path)
+    @app.route('/sketch/')
+    def sketch():
+        return render_template('index_sketch.html')
+
+    @app.route('/deneme/<int:chunk_id>')
+    def deneme(chunk_id):
+        return render_template('index_sketch.html', chunk_id=chunk_id)
 
     return app, socketio
 
@@ -52,9 +58,19 @@ def message(data):
 
 
 @socketio.on('new_song')
-def new_song(song_path):
-    print(song_path)
-    emit('redirect', {'url': url_for('sketch', song_path=f'{song_path}')})
+def new_song():
+    pass
+
+
+@socketio.on('new_song_chunk')
+def new_song_chunk(chunk_id):
+    emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id["chunk_id"])})
+
+
+@socketio.on('song_complete')
+def song_complete():
+    print("song_complete called")
+    emit('redirect', {'url': url_for('sketch')})
 
 
 if __name__ == '__main__':

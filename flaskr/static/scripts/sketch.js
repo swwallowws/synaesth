@@ -6,12 +6,12 @@ var particles = []
 
 var songPath = document.getElementById("sketch_script").getAttribute("song_path")
 
-function preload(){
-    //TODO: will change the audio file to be a variable here
-   song = loadSound(songPath, onSongLoaded);
-}
+//function preload(){
+//   song = loadSound(songPath, onSongLoaded);
+//}
 
 function setup() {
+    console.log(document.querySelector("#files").getAttribute('chunk_id'))
     createCanvas(windowWidth, windowHeight);
     button = createButton("play");
     button.mousePressed(togglePlaying);

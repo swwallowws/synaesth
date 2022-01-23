@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    var socket = io.connect('http://192.168.1.33:9999/');
+    var socket = io.connect('http://192.168.1.33:9999/')
 
     socket.on('connect', () => {
         socket.send("client loaded")
@@ -8,13 +8,58 @@ document.addEventListener('DOMContentLoaded', () => {
     var sendButton = document.querySelector('#getSongPathButton')
     if (sendButton) {
         sendButton.onclick = () => {
-            songPath = document.querySelector('#song_path').value
-            socket.emit("new_song", songPath)
-            console.log()
+            if(document.querySelector("#file-input").files.length == 0) {
+                alert('Error : No file selected')
+                return;
+            }
+
+            // file selected by user
+            let file = document.querySelector("#file-input").files[0]
+
+
+            var slice_size = 500 * 1024
+            var num_chunks = Math.ceil(file.size / slice_size)
+
+            for(let i = 0; i < num_chunks; i++) {
+
+                setTimeout(function() {
+
+                    var next_slice = i * (slice_size) + slice_size
+                    var blob = file.slice( i * (slice_size), next_slice )
+
+                    // new FileReader object
+                    var reader = new FileReader()
+
+                    // event fired when file reading finished
+                    reader.addEventListener('load', function(e) {
+
+                       // contents of the file
+                       console.log("chunk " + i + " send complete")
+                        let chunk = e.target.result
+                        socket.emit('new_song_chunk', {'chunk_id': i})
+                        console.log(num_chunks + " " + i)
+
+                        if(i === num_chunks - 1) {
+                            console.log("last chunk")
+                            socket.emit('song_complete')
+                        }
+                    });
+
+                    // event fired when file reading failed
+                    reader.addEventListener('error', function() {
+                        alert('Error : Failed to read file')
+                    });
+
+                reader.readAsDataURL(blob)
+
+                }, 1000 )
+
+            }
+
         }
-    }
 
     socket.on('redirect', function (data) {
-        window.location.href = data.url;
+        window.location.href = data.url
     });
+}
 })
