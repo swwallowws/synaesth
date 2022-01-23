@@ -1,6 +1,23 @@
 import os
 from flask import Flask, render_template, url_for
 from flask_socketio import SocketIO
+import socket
+
+PORT = 9999
+
+
+def get_local_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(('8.8.8.8', 80))
+        return s.getsockname()[0].split('.')
+    except socket.error:
+        try:
+            return socket.gethostbyname(socket.gethostname())
+        except socket.gaierror:
+            return '127.0.0.1'.split('.')
+    finally:
+        s.close()
 
 
 def create_app_socket(test_config=None):
@@ -26,4 +43,4 @@ def create_app_socket(test_config=None):
 
 if __name__ == '__main__':
     app, socketio = create_app_socket()
-    socketio.run(app)
+    socketio.run(app, host='.'.join(get_local_ip()), port=PORT)
