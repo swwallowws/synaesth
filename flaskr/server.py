@@ -1,10 +1,11 @@
 import os
 
-from flask import Flask, render_template, url_for
-from flask_socketio import SocketIO, send
+from flask import Flask, render_template, url_for, redirect
+from flask_socketio import SocketIO, emit
 import socket
 
 PORT = 9999
+
 
 def get_local_ip():
     try:
@@ -37,7 +38,7 @@ def create_app_socket(test_config=None):
 
     @app.route('/sketch_js')
     def sketch_js():
-        return render_template('js/sketch.js')
+        return render_template('index.html')
 
     return app, socketio
 
@@ -46,10 +47,15 @@ app, socketio = create_app_socket()
 
 
 @socketio.on('message')
-def dunno(data):
+def message(data):
     print(data)
 
 
-if __name__ == '__main__':
+@socketio.on('new_song')
+def new_song(song_path):
+    print(song_path)
+    emit('redirect', {'url': url_for('sketch_js')})
 
+
+if __name__ == '__main__':
     socketio.run(app, host='.'.join(get_local_ip()), port=PORT)
