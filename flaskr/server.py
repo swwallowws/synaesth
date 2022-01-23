@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, render_template, url_for, redirect
+from flask import Flask, Response, render_template, url_for, redirect, request
 from flask_socketio import SocketIO, emit
 import socket
 
@@ -33,12 +33,12 @@ def create_app_socket(test_config=None):
         app.config.from_mapping(test_config)
 
     @app.route('/')
-    def hello():
+    def welcome():
         return render_template('index.html')
 
-    @app.route('/sketch_js')
-    def sketch_js():
-        return render_template('index.html')
+    @app.route('/sketch/<path:song_path>')
+    def sketch(song_path):
+        return render_template('index_sketch.html', song_path=song_path)
 
     return app, socketio
 
@@ -54,7 +54,7 @@ def message(data):
 @socketio.on('new_song')
 def new_song(song_path):
     print(song_path)
-    emit('redirect', {'url': url_for('sketch_js')})
+    emit('redirect', {'url': url_for('sketch', song_path=f'{song_path}')})
 
 
 if __name__ == '__main__':

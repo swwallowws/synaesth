@@ -5,9 +5,13 @@ document.addEventListener('DOMContentLoaded', () => {
         socket.send("client loaded")
     });
 
-    document.querySelector('#getSongPathButton').onclick = () => {
-        songPath = document.getElementById("songPath").value
-        socket.emit("new_song", songPath)
+    var sendButton = document.querySelector('#getSongPathButton')
+    if (sendButton) {
+        sendButton.onclick = () => {
+            songPath = document.querySelector('#song_path').value
+            socket.emit("new_song", songPath)
+            console.log()
+        }
     }
 
     socket.on('redirect', function (data) {

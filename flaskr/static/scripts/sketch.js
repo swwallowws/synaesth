@@ -4,9 +4,11 @@ var button;
 var fft;
 var particles = []
 
+var songPath = document.getElementById("sketch_script").getAttribute("song_path")
+
 function preload(){
     //TODO: will change the audio file to be a variable here
-   song = loadSound("{{url_for('static', filename='aNewError.mp3')}}", onSongLoaded);
+   song = loadSound(songPath, onSongLoaded);
 }
 
 function setup() {
