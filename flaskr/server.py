@@ -4,9 +4,15 @@ from flask import Flask, Response, render_template, url_for, redirect, request
 from flask_socketio import SocketIO, emit
 import socket
 from engineio.payload import Payload
+from threading import Thread
+import select
 
 Payload.max_decode_packets = 50
-PORT = 9999
+HTTP_PORT = 9999
+thread = None
+app = Flask(__name__, instance_relative_config=True)
+app.secret_key = 'sen yoluna ben yoluma'
+socketio = SocketIO(app)
 
 
 def get_local_ip():
@@ -24,10 +30,6 @@ def get_local_ip():
 
 
 def create_app_socket(test_config=None):
-
-    app = Flask(__name__, instance_relative_config=True)
-    app.secret_key = 'sen yoluna ben yoluma'
-    socketio = SocketIO(app)
 
     if test_config is None:
         app.config.from_pyfile('config.py', silent=True)
@@ -49,7 +51,7 @@ def create_app_socket(test_config=None):
     return app, socketio
 
 
-app, socketio = create_app_socket()
+create_app_socket()
 
 
 @socketio.on('message')
@@ -74,4 +76,4 @@ def song_complete():
 
 
 if __name__ == '__main__':
-    socketio.run(app, host='.'.join(get_local_ip()), port=PORT)
+    socketio.run(app, host='.'.join(get_local_ip()), port=HTTP_PORT)

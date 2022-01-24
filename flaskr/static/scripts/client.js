@@ -1,8 +1,21 @@
 document.addEventListener('DOMContentLoaded', () => {
     var socket = io.connect('http://192.168.1.33:9999/')
 
+    // will be called on connect event
     socket.on('connect', () => {
         socket.send("client loaded")
+    });
+
+    // will be called when server send message
+    socket.on('message', function (data) {
+        console.log("message")
+    });
+
+    // will be called on redirect event
+    socket.on('redirect', function (data) {
+        console.log("redirect")
+    // uncomment the line below to redirect on the client side
+//        window.location.href = data.url
     });
 
     var sendButton = document.querySelector('#getSongPathButton')
@@ -16,13 +29,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // file selected by user
             let file = document.querySelector("#file-input").files[0]
 
-
             var slice_size = 500 * 1024
             var num_chunks = Math.ceil(file.size / slice_size)
 
             for(let i = 0; i < num_chunks; i++) {
-
-                setTimeout(function() {
 
                     var next_slice = i * (slice_size) + slice_size
                     var blob = file.slice( i * (slice_size), next_slice )
@@ -33,8 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     // event fired when file reading finished
                     reader.addEventListener('load', function(e) {
 
-                       // contents of the file
-                       console.log("chunk " + i + " send complete")
+                        // contents of the file
+                        console.log("chunk " + i + " send complete")
                         let chunk = e.target.result
                         socket.emit('new_song_chunk', {'chunk_id': i})
                         console.log(num_chunks + " " + i)
@@ -49,17 +59,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     reader.addEventListener('error', function() {
                         alert('Error : Failed to read file')
                     });
-
                 reader.readAsDataURL(blob)
-
-                }, 1000 )
-
             }
-
         }
-
-    socket.on('redirect', function (data) {
-        window.location.href = data.url
-    });
-}
+    }
 })
