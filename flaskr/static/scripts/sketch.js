@@ -1,17 +1,36 @@
 var song;
+var blob;
 var sliderVolume;
 var button;
 var fft;
 var particles = []
 
-var songPath = document.getElementById("sketch_script").getAttribute("song_path")
 
-//function preload(){
-//   song = loadSound(songPath, onSongLoaded);
-//}
+function convertURIToBinary(dataURI) {
+    let BASE64_MARKER = ';base64,';
+    let base64Index = dataURI.indexOf(BASE64_MARKER) + BASE64_MARKER.length;
+    let base64 = dataURI.substring(base64Index);
+    console.log(base64)
+    let raw = window.atob(base64);
+    let rawLength = raw.length;
+    let arr = new Uint8Array(new ArrayBuffer(rawLength));
+    for (let i = 0; i < rawLength; i++) {
+        arr[i] = raw.charCodeAt(i);
+    }
+    return arr;
+}
+
+
+function preload(){
+    let dataURI = document.querySelector("#file_chunk").getAttribute('chunk_uri')
+    let binary = convertURIToBinary(dataURI)
+    blob = new Blob([binary], {
+        type: 'audio/wav'
+    })
+    song = loadSound(blob, onSongLoaded);
+}
 
 function setup() {
-    console.log(document.querySelector("#files").getAttribute('chunk_id'))
     createCanvas(windowWidth, windowHeight);
     button = createButton("play");
     button.mousePressed(togglePlaying);
@@ -22,7 +41,6 @@ function setup() {
 
 function onSongLoaded(){
     song.pause();
-//    song.play();
     loop();
 }
 
