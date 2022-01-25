@@ -6,6 +6,11 @@ import socket
 from engineio.payload import Payload
 from threading import Thread
 import select
+import re
+import base64
+from pydub import AudioSegment
+from pydub.utils import make_chunks
+
 
 Payload.max_decode_packets = 50
 HTTP_PORT = 9999
@@ -44,9 +49,14 @@ def create_app_socket(test_config=None):
     def sketch():
         return render_template('index_sketch.html')
 
-    @app.route('/deneme/<int:chunk_id>')
+    @app.route('/deneme/<int:chunk_id>/')
     def deneme(chunk_id):
-        return render_template('index_sketch.html', chunk_id=chunk_id)
+
+        chunk_uri = "data:application/octet-stream;base64,SUQzBAAAAAEB"
+
+        # chunk = base64.decodestring("SUQzBAAA")
+
+        return render_template('index_sketch.html', chunk_id=chunk_id, chunk_uri=chunk_uri)
 
     return app, socketio
 
@@ -65,8 +75,9 @@ def new_song():
 
 
 @socketio.on('new_song_chunk')
-def new_song_chunk(chunk_id):
-    emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id["chunk_id"])})
+def new_song_chunk(chunk_id, chunk):
+    # song_file_chunk = chunk['chunk'].replace('data:application/octet-stream;base64,', '')
+    emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id['chunk_id'])})
 
 
 @socketio.on('song_complete')
