@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-    var socket = io.connect('http://192.168.1.33:9999/')
+    var socket = io.connect('http://192.168.0.206:9999/')
 
     // will be called on connect event
     socket.on('connect', () => {
@@ -23,6 +23,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     var sendButton = document.querySelector('#getSongPathButton')
+
+    function sleep(milliseconds) {
+        const date = Date.now();
+        let currentDate = null;
+        do {
+        currentDate = Date.now();
+      } while (currentDate - date < milliseconds);
+    }
+
     if (sendButton) {
         sendButton.onclick = () => {
             if(document.querySelector("#file-input").files.length == 0) {
@@ -38,13 +47,13 @@ document.addEventListener('DOMContentLoaded', () => {
             socket.send(num_chunks)
 //            socket.emit('new_song', {'num_chunks': num_chunks})
 
-            for(let i = 0; i < num_chunks; i++) {
+            for(let i = 0; i <7; i++) {
+
                 var next_slice = i * (slice_size) + slice_size
                 var blob = file.slice( i * (slice_size), next_slice )
-
                 // new FileReader object
                 var reader = new FileReader()
-
+                console.log("dab")
                 // event fired when file reading finished
                 reader.addEventListener('load', function(e) {
 
@@ -61,7 +70,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert('Error : Failed to read file')
                 });
 
-                reader.readAsDataURL(blob)
+                reader.readAsArrayBuffer(blob)
+
             }
         }
     }

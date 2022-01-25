@@ -20,7 +20,7 @@ app.secret_key = 'sen yoluna ben yoluma'
 socketio = SocketIO(app)
 
 chunks = dict()
-num_chunks_test = 1
+num_chunks_test = 4
 
 
 def get_local_ip():
@@ -52,10 +52,18 @@ def create_app_socket(test_config=None):
     def sketch():
         print("in sketch route")
         global chunks
-        chunk_uri = 'data:application/octet-stream;base64,'
+        chunk_uri = bytes()
+        #chunk_uri = 'data:application/octet-stream;base64,'
         for i in range(num_chunks_test):
             chunk_uri += chunks[i]
-        return render_template('index_sketch.html', chunk_uri=chunk_uri)
+        chunk_uri = base64.b64encode(chunk_uri)
+        base64_string =chunk_uri.decode("ascii")
+        #print(type(chunk_uri))
+        #print(chunk_uri)
+        #print(type(base64_string))
+        #print(base64_string)
+        base64_string = "data:application/octet-stream;base64," + base64_string
+        return render_template('index_sketch.html', chunk_uri=base64_string)
 
     @app.route('/deneme/<int:chunk_id>/')
     def deneme(chunk_id):
@@ -88,9 +96,11 @@ def new_song_chunk(chunk_id, chunk):
     print("new_song_chunk called")
     chunk_id = chunk_id['chunk_id']
     chunk = chunk['chunk']
+    print(chunk_id)
     global chunks
-    chunks[int(chunk_id)] = chunk.replace("data:application/octet-stream;base64,", "")
-    emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id)})
+    #chunks[int(chunk_id)] = chunk.replace("data:application/octet-stream;base64,", "")
+    chunks[int(chunk_id)] = chunk
+    ##emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id)})
     if int(chunk_id) == num_chunks_test - 1:
         emit('song_complete', {'url': url_for('sketch')})
 
