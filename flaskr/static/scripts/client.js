@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     alert('Error : Failed to read file')
                 });
 
-                reader.readAsArrayBuffer(blob)
+                reader.readAsDataURL(blob)
             }
         }
     }

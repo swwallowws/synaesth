@@ -51,7 +51,7 @@ function togglePlaying() {
         button.html("play");
     }
     else {
-
+        song.play()|
         button.html("pause");
     }
 }

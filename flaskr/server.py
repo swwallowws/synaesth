@@ -20,7 +20,7 @@ app.secret_key = 'sen yoluna ben yoluma'
 socketio = SocketIO(app)
 
 chunks = dict()
-num_chunks_test = 87
+num_chunks_test = 1
 
 
 def get_local_ip():
@@ -51,16 +51,18 @@ def create_app_socket(test_config=None):
     @app.route('/sketch/')
     def sketch():
         print("in sketch route")
+        global chunks
         chunk_uri = 'data:application/octet-stream;base64,'
-        for i in range(len(num_chunks_test)):
+        for i in range(num_chunks_test):
             chunk_uri += chunks[i]
         return render_template('index_sketch.html', chunk_uri=chunk_uri)
 
-    @app.route('/deneme/<int:chunk_id>/<chunk>')
-    def deneme(chunk_id, chunk):
+    @app.route('/deneme/<int:chunk_id>/')
+    def deneme(chunk_id):
         print("in deneme route")
-        chunks[chunk_id] = base64.urlsafe_b64decode(chunk + '=' * (4 - len(chunk) % 4)).replace('data:application/octet-stream;base64,', '')
-        return render_template('index_sketch.html', chunk_id=chunk_id)
+        global chunks
+        chunk = chunks[int(chunk_id)]
+        return render_template('index_sketch.html', chunk_id=chunk_id, chunk=chunk)
 
     return app, socketio
 
@@ -84,12 +86,13 @@ def message(data):
 @socketio.on('new_song_chunk')
 def new_song_chunk(chunk_id, chunk):
     print("new_song_chunk called")
-    if int(chunk_id['chunk_id']) < num_chunks_test:
-        emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id['chunk_id'], chunk=base64.urlsafe_b64encode(chunk['chunk']))})
-        print("if " + (chunk_id['chunk_id']) + " " + num_chunks_test)
-    else:
-        emit('song_complete')
-        print("else " + (chunk_id['chunk_id']) + " " + num_chunks_test)
+    chunk_id = chunk_id['chunk_id']
+    chunk = chunk['chunk']
+    global chunks
+    chunks[int(chunk_id)] = chunk.replace("data:application/octet-stream;base64,", "")
+    emit('redirect', {'url': url_for('deneme', chunk_id=chunk_id)})
+    if int(chunk_id) == num_chunks_test - 1:
+        emit('song_complete', {'url': url_for('sketch')})
 
 
 @socketio.on('song_complete')
