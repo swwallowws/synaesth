@@ -1,26 +1,32 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>p5.js example</title>
+  <title>synaesth</title>
   <style>
     body {
       padding: 0;
       margin: 0;
     }
+    main {
+      padding: 16px;
+    }
+    #status {
+      height: 1.5em;
+      margin: 12px 0 0;
+    }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js" integrity="sha512-q/dWJ3kcmjBLU4Qc47E4A9kTB4m3wuTY7vkFJDTZKjTs8jhyGQnaUrxa0Ytd0ssMZhbNua9hE+E7Qv1j+DyZwA==" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@free-side/audioworklet-polyfill/dist/audioworklet-polyfill.js" type="text/javascript"></script>
-    <script src="{{url_for('static', filename='scripts/client.js')}}"></script>
+  <script src="{{url_for('static', filename='scripts/client.js')}}"></script>
 </head>
 
 <body>
   <main>
-      <input type="file" id="file-input" accept="audio/mp3">
+      <input type="file" id="file-input" accept=".mp3,audio/mpeg">
       <button id="getSongPathButton">Send</button>
-      <pre id="file-contents"></pre>
+      <p id="status" data-moves></p>
   </main>
 </body>
 
