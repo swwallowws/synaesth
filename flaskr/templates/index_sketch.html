@@ -1,27 +1,40 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>p5.js example</title>
+  <title>synaesth</title>
   <style>
     body {
       padding: 0;
       margin: 0;
+      background: #000;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+    #controls {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    #controls button {
+      width: 72px;
     }
   </style>
-  <source id="file_chunk" src="{{src}}" type="audio/wav" chunk_id="{{chunk_id}}" chunk_uri="{{chunk_uri}}">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js" integrity="sha512-q/dWJ3kcmjBLU4Qc47E4A9kTB4m3wuTY7vkFJDTZKjTs8jhyGQnaUrxa0Ytd0ssMZhbNua9hE+E7Qv1j+DyZwA==" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@free-side/audioworklet-polyfill/dist/audioworklet-polyfill.js" type="text/javascript"></script>
   <script src="{{url_for('static', filename='libraries/p5.js')}}"></script>
   <script src="{{url_for('static', filename='libraries/p5.sound.js')}}"></script>
-  <script id="sketch_script" song_path="{{song_path}}" type="text/javascript" src="{{url_for('static', filename='scripts/sketch.js')}}" song_path=""></script>
+  <script src="{{url_for('static', filename='scripts/sketch.js')}}"></script>
 </head>
 
 <body>
-  <main>
-  </main>
+  <main id="sketch" data-song-url="{{ song_url }}"></main>
 </body>
 
 </html>
